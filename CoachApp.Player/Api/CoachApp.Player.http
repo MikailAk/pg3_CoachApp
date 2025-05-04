@@ -1,0 +1,6 @@
+@CoachApp.Player_HostAddress = http://localhost:5098
+
+GET {{CoachApp.Player_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

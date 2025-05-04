@@ -11,13 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CoachApp.Api.Contracts\CoachApp.Api.Contracts.csproj" />
-    <ProjectReference Include="..\CoachApp.Persistence\CoachApp.Persistence.csproj" />
-    <ProjectReference Include="..\CoachApp.Services\CoachApp.Services.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Controllers\" />
+    <Folder Include="Contracts\" />
+    <Folder Include="Persistence\" />
+    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>

@@ -1,3 +1,6 @@
+using CoachApp.Training.Persistence;
+using CoachApp.Training.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.Configure<WeatherApiOptions>(
+    builder.Configuration.GetSection(
+        nameof(WeatherApiOptions)
+    )
+);
+builder.Services.AddScoped<ITrainingCosmosRepository, TrainingCosmosRepository>();
+builder.Services.AddScoped<ITrainingService, TrainingService>();
+
 
 var app = builder.Build();
 

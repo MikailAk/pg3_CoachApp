@@ -3,6 +3,8 @@ using System.Text.Json;
 using CoachApp.Training.Contracts;
 using CoachApp.Training.Persistence;
 using Microsoft.Extensions.Options;
+using CoachApp.Training.Services.Mappers;
+
 
 namespace CoachApp.Training.Services;
 
@@ -32,7 +34,12 @@ public class TrainingService : ITrainingService
         }
 
         if(trainingRequest.Location is not null) {
-            return await _repository.CreateAsync(trainingRequest);
+            string id = Guid.NewGuid().ToString();
+            TrainingStorage trainingStorage = trainingRequest.MapToStorage();
+            trainingStorage.Location = (TrainingLocation)trainingRequest.Location!;
+            trainingStorage.Id = id;
+            var cosmosResponse =  await _repository.CreateAsync(trainingStorage);
+            return cosmosResponse.MapToResponse();
         }
 
         string url = $"{_weatherApiLink}{days+1}";
@@ -44,7 +51,7 @@ public class TrainingService : ITrainingService
 
         var weatherData = JsonDocument.Parse(json);
         var forecastDays = weatherData.RootElement.GetProperty("forecast")
-        .GetProperty("forecastday")
+        .GetProperty("forecast")
         .GetProperty("forecastday");
 
         DateTime targetDate = trainingRequest.Date;
@@ -54,7 +61,12 @@ public class TrainingService : ITrainingService
             if(date == targetDate) {
                 var willItRain = day.GetProperty("day").GetProperty("daily_will_it_rain").GetInt32() == 1;
                 trainingRequest.Location = willItRain ? TrainingLocation.Indoor : TrainingLocation.Outdoor;
-                return await _repository.CreateAsync(trainingRequest);
+                string id = Guid.NewGuid().ToString();
+                TrainingStorage trainingStorage = trainingRequest.MapToStorage();
+                trainingStorage.Location = (TrainingLocation)trainingRequest.Location!;
+                trainingStorage.Id = id;
+                var cosmosResponse =  await _repository.CreateAsync(trainingStorage);
+                return cosmosResponse.MapToResponse();
             }
         }
         throw new Exception("No weather data found for that training date");

@@ -13,6 +13,11 @@ builder.Services.Configure<WeatherApiOptions>(
         nameof(WeatherApiOptions)
     )
 );
+builder.Services.Configure<TrainingCosmosOptions>(
+    builder.Configuration.GetSection(
+        nameof(TrainingCosmosOptions)
+    )
+);
 builder.Services.AddScoped<ITrainingCosmosRepository, TrainingCosmosRepository>();
 builder.Services.AddScoped<ITrainingService, TrainingService>();
 

@@ -1,3 +1,5 @@
+using CoachApp.Training.Contracts;
+using CoachApp.Training.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -5,7 +7,49 @@ namespace CoachApp.Training.Api.Controllers
 {
     [Route("api/trainings")]
     [ApiController]
-    public class TrainingController : ControllerBase
+    public class TrainingController(ITrainingService service) : ControllerBase
     {
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody]CreateTrainingRequest request) {
+            try{
+            var response = await service.CreateTrainingAsync(request);
+
+            return Ok(response);
+            }
+            catch (Exception ex) {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById([FromRoute] string id) {
+            var response = await service.GetTrainingByIdAsync(id);
+
+            if(response == null) return NotFound("Training not found");
+
+            return Ok(response);
+        }
+
+
+        [HttpGet("upcomingsessions")] 
+        public async Task<IActionResult> GetUpcomingTrainingSessions() {
+            List<TrainingResponse> response = await service.GetUpcomingTrainingsAsync();
+
+            if(response == null) return NotFound("No upcoming trainings");
+
+            return Ok(response);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTraining([FromRoute]string id) {
+            try{
+                await service.DeleteTrainingById(id);
+
+                return NoContent();
+            }
+            catch(Exception ex) {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
+        }
     }
 }

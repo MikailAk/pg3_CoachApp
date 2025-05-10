@@ -6,6 +6,7 @@ namespace CoachApp.Player.Services;
 public interface IPlayerService
 {
     Task<PlayerResponse> CreatePlayerAsync(CreatePlayerRequest request);
-    Task<List<PlayerResponse>> GetAllPlayersAsync();
-    Task<PlayerResponse> GetPlayerAsync(int id);
+    Task<int> GetPlayersCountAsync();
+    Task<PlayerResponse> GetPlayerAsync(string id);
+    Task UpdatePlayerAsync(string id, UpdatePlayerRequest request);
 }

@@ -6,5 +6,7 @@ namespace CoachApp.Training.Persistence;
 public interface ITrainingCosmosRepository
 {
 Task<TrainingStorage> CreateAsync(TrainingStorage storageContract);
-Task<TrainingResponse> GetAsync(string id);
+Task<TrainingStorage> GetByIdAsync(string id);
+Task<List<TrainingStorage>> GetUpcomingTrainingsAsync();
+Task DeleteTrainingById(string id);
 }

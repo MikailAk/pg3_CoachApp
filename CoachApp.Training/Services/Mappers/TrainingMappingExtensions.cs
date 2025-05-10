@@ -16,10 +16,9 @@ public static class TrainingMappingExtensions
 
     public static TrainingResponse MapToResponse(this TrainingStorage contract) {
         TrainingResponse trainingResponse = new() {
-            Id = contract.Id,
+            Id = contract.id,
             Date = contract.Date,
             Location = contract.Location,
-            RentalPrice = contract.RentalPrice,
             Subject = contract.Subject
         };
 

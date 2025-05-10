@@ -11,18 +11,51 @@ public class TrainingCosmosRepository(IOptions<TrainingCosmosOptions> options) :
 {
     public async Task<TrainingStorage> CreateAsync(TrainingStorage storageContract)
     {
-        TrainingResponse trainingResponse = new();
         var itemResponse = GetCosmosContainer().CreateItemAsync(
             item: storageContract,
-            partitionKey: new PartitionKey(storageContract.Id)
+            partitionKey: new PartitionKey(storageContract.id)
         );
 
         return (await itemResponse).Resource;
     }
 
-    public Task<TrainingResponse> GetAsync(string id)
+    public async Task DeleteTrainingById(string idToDelete)
     {
-        throw new NotImplementedException();
+        await GetCosmosContainer().DeleteItemAsync<TrainingStorage>(
+            id : idToDelete,
+            partitionKey: new PartitionKey(idToDelete)
+        );
+    }
+
+    public async Task<TrainingStorage> GetByIdAsync(string id)
+    {
+        var itemResponse = GetCosmosContainer().ReadItemAsync<TrainingStorage>(
+            id: id,
+            partitionKey: new PartitionKey(id)
+        );
+
+        return (await itemResponse).Resource;
+    }
+
+    public async Task<List<TrainingStorage>> GetUpcomingTrainingsAsync()
+    {
+        var now = DateTime.UtcNow;
+
+        var queryDefinition  = new QueryDefinition("SELECT * from c where c.Date > @now")
+        .WithParameter("@now", now);
+
+        var container = GetCosmosContainer();
+        var iterator = container.GetItemQueryIterator<TrainingStorage>(queryDefinition);
+
+        List<TrainingStorage> results = [];
+
+        while (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync();
+            results.AddRange(response.Resource);
+        }
+
+        return results;
     }
 
     private Container GetCosmosContainer() {

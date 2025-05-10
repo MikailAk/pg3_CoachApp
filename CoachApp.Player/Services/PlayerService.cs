@@ -16,10 +16,15 @@ public class PlayerService(IPlayerCosmosRepository repository) : IPlayerService
         return createdPlayer.MapToResponse();
     }
 
-    public async Task<int> GetPlayersCountAsync()
+    public async Task<int> GetPlayerCountAsync()
     {
         List<PlayerStorage> players =  await repository.GetAllAsync();
         return players.Count;
+    }
+
+    public async Task<List<PlayerResponse>> GetAllPlayersAsync() {
+        List<PlayerStorage> players = await repository.GetAllAsync();
+        return players.Select(p=>p.MapToResponse()).ToList();
     }
 
     public async Task<PlayerResponse> GetPlayerAsync(string id)
@@ -30,6 +35,15 @@ public class PlayerService(IPlayerCosmosRepository repository) : IPlayerService
 
     public async Task UpdatePlayerAsync(string id,UpdatePlayerRequest request)
     {
-        await repository.UpdatePlayer(id,request);
+        await repository.UpdateAsync(id,request);
+    }
+
+    public async Task DeletePlayerAsync(string id)
+    {
+        var playerToBeDeleted = await repository.GetPlayerAsync(id);
+
+        if(playerToBeDeleted == null) throw new KeyNotFoundException("The player you want to delete doesn't exist");
+
+        await repository.DeleteAsync(id);
     }
 }

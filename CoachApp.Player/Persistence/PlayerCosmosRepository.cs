@@ -17,6 +17,14 @@ public class PlayerCosmosRepository(IOptions<PlayerCosmosOptions> options) : IPl
         return (await itemResponse).Resource;
     }
 
+    public async Task DeleteAsync(string idToDelete)
+    {
+        await GetCosmosContainer().DeleteItemAsync<PlayerStorage>(
+            id: idToDelete,
+            partitionKey: new PartitionKey(idToDelete)
+        );
+    }
+
     public async Task<List<PlayerStorage>> GetAllAsync()
     {
         var itemResponse = GetCosmosContainer().GetItemQueryIterator<PlayerStorage>("SELECT * FROM c");
@@ -40,7 +48,7 @@ public class PlayerCosmosRepository(IOptions<PlayerCosmosOptions> options) : IPl
         return itemResponse.Resource;
     }
 
-    public async Task UpdatePlayer(string idToBeUpdated, UpdatePlayerRequest request)
+    public async Task UpdateAsync(string idToBeUpdated, UpdatePlayerRequest request)
     {
         await GetCosmosContainer().PatchItemAsync<PlayerStorage>(
             id : idToBeUpdated,

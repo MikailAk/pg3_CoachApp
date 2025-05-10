@@ -8,5 +8,4 @@ public class TrainingResponse
     public string Subject { get; set; }
     public DateTime Date { get; set; }
     public TrainingLocation Location { get; set; }
-    public decimal RentalPrice { get; set; }
 }

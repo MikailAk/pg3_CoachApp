@@ -1,22 +1,35 @@
 using System;
 using CoachApp.Player.Contracts;
+using CoachApp.Player.Persistence;
+using CoachApp.Player.Services.Mappers;
 
 namespace CoachApp.Player.Services;
 
-public class PlayerService : IPlayerService
+public class PlayerService(IPlayerCosmosRepository repository) : IPlayerService
 {
-    public Task<PlayerResponse> CreatePlayerAsync(CreatePlayerRequest request)
+    public async Task<PlayerResponse> CreatePlayerAsync(CreatePlayerRequest request)
     {
-        throw new NotImplementedException();
+        string id = Guid.NewGuid().ToString();
+        PlayerStorage playerStorage = request.MapToStorage();
+        playerStorage.id = id;
+        PlayerStorage createdPlayer = await repository.CreateAsync(playerStorage);
+        return createdPlayer.MapToResponse();
     }
 
-    public Task<List<PlayerResponse>> GetAllPlayersAsync()
+    public async Task<int> GetPlayersCountAsync()
     {
-        throw new NotImplementedException();
+        List<PlayerStorage> players =  await repository.GetAllAsync();
+        return players.Count;
     }
 
-    public Task<PlayerResponse> GetPlayerAsync(int id)
+    public async Task<PlayerResponse> GetPlayerAsync(string id)
     {
-        throw new NotImplementedException();
+        var response = await repository.GetPlayerAsync(id);
+        return response.MapToResponse();
+    }
+
+    public async Task UpdatePlayerAsync(string id,UpdatePlayerRequest request)
+    {
+        await repository.UpdatePlayer(id,request);
     }
 }

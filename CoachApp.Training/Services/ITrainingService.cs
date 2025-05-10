@@ -6,5 +6,7 @@ namespace CoachApp.Training.Services;
 public interface ITrainingService
 {
     Task<TrainingResponse> CreateTrainingAsync(CreateTrainingRequest trainingRequest);
-    Task<TrainingResponse?> GetTrainingAsync(string id);
+    Task<TrainingResponse?> GetTrainingByIdAsync(string id);
+    Task<List<TrainingResponse>> GetUpcomingTrainingsAsync();
+    Task DeleteTrainingById(string id);
 }

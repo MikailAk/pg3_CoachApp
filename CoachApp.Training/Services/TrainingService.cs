@@ -110,9 +110,11 @@ public class TrainingService : ITrainingService
 
     public async Task DeleteTrainingById(string id)
     {
+
         var traniningToBeDeleted = await _repository.GetByIdAsync(id);
 
         if(traniningToBeDeleted == null) throw new KeyNotFoundException("The training you want to delete doesn't exist");
+        if(traniningToBeDeleted.Date < DateTime.UtcNow) throw new ArgumentException("Cannot delete a training in the past");
 
         await _repository.DeleteTrainingById(id);
     }

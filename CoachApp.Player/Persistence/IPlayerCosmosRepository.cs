@@ -8,5 +8,6 @@ public interface IPlayerCosmosRepository
     Task<PlayerStorage> CreateAsync(PlayerStorage playerStorage);
     Task<List<PlayerStorage>> GetAllAsync();
     Task<PlayerStorage> GetPlayerAsync(string id);
-    Task UpdatePlayer(string id, UpdatePlayerRequest request);
+    Task UpdateAsync(string id, UpdatePlayerRequest request);
+    Task DeleteAsync(string id);
 }

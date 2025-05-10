@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CoachApp.Player.Contracts;
 using CoachApp.Player.Services;
 using Microsoft.AspNetCore.Http;
@@ -18,7 +19,7 @@ namespace CoachApp.Player.Api.Controllers
 
         [HttpGet("playercount")]
         public async Task<IActionResult> GetCount() {
-            int response = await service.GetPlayersCountAsync();
+            int response = await service.GetPlayerCountAsync();
 
             return Ok(response);
         }
@@ -35,8 +36,27 @@ namespace CoachApp.Player.Api.Controllers
         {
             try{
             await service.UpdatePlayerAsync(id, request);
-            
+
             return Ok();
+            }
+            catch(Exception ex){
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllPlayers() {
+            var response = await service.GetAllPlayersAsync();
+
+            return Ok(response);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeletePlayer([FromRoute] string id){
+            try{
+                await service.DeletePlayerAsync(id);
+
+                return NoContent();
             }
             catch(Exception ex){
                 return BadRequest(ex.Message);

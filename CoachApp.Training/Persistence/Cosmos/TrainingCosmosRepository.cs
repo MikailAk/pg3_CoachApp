@@ -9,6 +9,23 @@ namespace CoachApp.Training.Persistence;
 
 public class TrainingCosmosRepository(IOptions<TrainingCosmosOptions> options) : ITrainingCosmosRepository
 {
+    public async Task<bool> CheckIfTrainingExistsAsync(DateTime date)
+    {
+        var queryDefinition = new QueryDefinition("SELECT VALUE COUNT(1) FROM c WHERE c.Date = @date")
+            .WithParameter("@date", date);
+
+        var container = GetCosmosContainer();
+        var iterator = container.GetItemQueryIterator<int>(queryDefinition);
+
+        if (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync();
+            return response.Resource.FirstOrDefault() > 0;
+        }
+
+        return false;
+    }
+
     public async Task<TrainingStorage> CreateAsync(TrainingStorage storageContract)
     {
         var itemResponse = GetCosmosContainer().CreateItemAsync(

@@ -29,12 +29,12 @@ public class TrainingService : ITrainingService
         _blobRepository = blobRepository;
         _httpClient = httpClientFactory.CreateClient();
         _weatherApiLink = options.Value.WeatherApiLink;
-        _playerServiceLink = options.Value._playerServiceLink;
+        _playerServiceLink = options.Value.PlayerServiceLink;
     }
 
     public async Task<TrainingResponse> CreateTrainingAsync(CreateTrainingRequest trainingRequest)
     {
-        
+        if(await CheckIfTrainingExistsOnDate(trainingRequest.Date) == true) throw new ArgumentException("Theres already a training planned on this date");
 
         var days = (trainingRequest.Date.Date - DateTime.Now.Date).Days;
 
@@ -124,6 +124,10 @@ public class TrainingService : ITrainingService
         if(traniningToBeDeleted.Date < DateTime.UtcNow) throw new ArgumentException("Cannot delete a training in the past");
 
         await _cosmosRepository.DeleteTrainingById(id);
+    }
+
+    public async Task<bool> CheckIfTrainingExistsOnDate(DateTime date) {
+        return await _cosmosRepository.CheckIfTrainingExistsAsync(date);
     }
 
     public async Task<Stream?> GetTrainingVideoByIdAsync(string id) {

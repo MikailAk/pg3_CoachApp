@@ -6,36 +6,43 @@ using Microsoft.Extensions.Options;
 using CoachApp.Training.Services.Mappers;
 using System.Drawing.Text;
 using Microsoft.Azure.Cosmos.Serialization.HybridRow.Schemas;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CoachApp.Training.Services;
 
 public class TrainingService : ITrainingService
 {
-    private readonly ITrainingCosmosRepository _repository;
+    private readonly ITrainingCosmosRepository _cosmosRepository;
+    private readonly ITrainingBlobRepository _blobRepository;
     private readonly HttpClient _httpClient;
     private readonly string _weatherApiLink;
-    private const string playerServiceLink = "https://localhost:7056/api/players/playercount";
+    private readonly string _playerServiceLink;
 
     public TrainingService(
-        ITrainingCosmosRepository repository,
+        ITrainingCosmosRepository cosmosRepository,
+        ITrainingBlobRepository blobRepository,
         IHttpClientFactory httpClientFactory,
-        IOptions<WeatherApiOptions> options
+        IOptions<TrainingServiceOptions> options
     ) 
     {
-        _repository = repository;
+        _cosmosRepository = cosmosRepository;
+        _blobRepository = blobRepository;
         _httpClient = httpClientFactory.CreateClient();
         _weatherApiLink = options.Value.WeatherApiLink;
+        _playerServiceLink = options.Value._playerServiceLink;
     }
 
     public async Task<TrainingResponse> CreateTrainingAsync(CreateTrainingRequest trainingRequest)
     {
+        
+
         var days = (trainingRequest.Date.Date - DateTime.Now.Date).Days;
 
         if(days < 0 || days > 5) {
             throw new InvalidOperationException("Training must be planned between 0 and 5 days ahead");
         }
 
-        var playerResponse = await _httpClient.GetAsync(playerServiceLink);
+        var playerResponse = await _httpClient.GetAsync(_playerServiceLink);
         playerResponse.EnsureSuccessStatusCode();
         string playerJson = await playerResponse.Content.ReadAsStringAsync();
         int playerCount = JsonSerializer.Deserialize<int>(playerJson);
@@ -80,7 +87,7 @@ public class TrainingService : ITrainingService
                 trainingStorage.Location = trainingLocation;
                 trainingStorage.id = id;
 
-                var created = await _repository.CreateAsync(trainingStorage);
+                var created = await _cosmosRepository.CreateAsync(trainingStorage);
                 return created.MapToResponse();
             }
         }
@@ -90,7 +97,7 @@ public class TrainingService : ITrainingService
 
     public async Task<TrainingResponse?> GetTrainingByIdAsync(string id)
     {
-        var response = await _repository.GetByIdAsync(id);
+        var response = await _cosmosRepository.GetByIdAsync(id);
         
         if(response == null)return null;
 
@@ -99,7 +106,7 @@ public class TrainingService : ITrainingService
 
     public async Task<List<TrainingResponse>> GetUpcomingTrainingsAsync()
     {
-        List<TrainingStorage> trainingStorages = await _repository.GetUpcomingTrainingsAsync();
+        List<TrainingStorage> trainingStorages = await _cosmosRepository.GetUpcomingTrainingsAsync();
 
         if(trainingStorages.Count <1 ) return null;
 
@@ -111,11 +118,31 @@ public class TrainingService : ITrainingService
     public async Task DeleteTrainingById(string id)
     {
 
-        var traniningToBeDeleted = await _repository.GetByIdAsync(id);
+        var traniningToBeDeleted = await _cosmosRepository.GetByIdAsync(id);
 
         if(traniningToBeDeleted == null) throw new KeyNotFoundException("The training you want to delete doesn't exist");
         if(traniningToBeDeleted.Date < DateTime.UtcNow) throw new ArgumentException("Cannot delete a training in the past");
 
-        await _repository.DeleteTrainingById(id);
+        await _cosmosRepository.DeleteTrainingById(id);
+    }
+
+    public async Task<Stream?> GetTrainingVideoByIdAsync(string id) {
+        var trainingVideo = await _blobRepository.ReadAsync(id);
+        if (trainingVideo ==null) return  null;
+
+        return trainingVideo;
+    }
+
+    public async Task UploadTrainingVideoAsync(string trainingId, Stream content) {
+        if (string.IsNullOrWhiteSpace(trainingId))
+            throw new ArgumentException("Training ID must not be empty", nameof(trainingId));
+
+        if (content == null || content.Length == 0)
+            throw new ArgumentException("Invalid video content", nameof(content));
+
+        if(await GetTrainingByIdAsync(trainingId) == null) 
+            throw new KeyNotFoundException("Training doesn't exist");
+            
+        await _blobRepository.WriteAsync(content, trainingId);
     }
 }

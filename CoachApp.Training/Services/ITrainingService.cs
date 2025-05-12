@@ -9,4 +9,6 @@ public interface ITrainingService
     Task<TrainingResponse?> GetTrainingByIdAsync(string id);
     Task<List<TrainingResponse>> GetUpcomingTrainingsAsync();
     Task DeleteTrainingById(string id);
+    Task<Stream?> GetTrainingVideoByIdAsync(string id);
+    Task UploadTrainingVideoAsync(string trainingId, Stream content);
 }

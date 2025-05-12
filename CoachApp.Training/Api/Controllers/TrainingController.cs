@@ -51,5 +51,32 @@ namespace CoachApp.Training.Api.Controllers
                 return BadRequest("Something went wrong: " + ex.Message);
             }
         }
+
+        [HttpPost("videos/{id}")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadTrainingVideo([FromRoute] string id, [FromForm] UploadTrainingVideoRequest request) {
+            try{
+                using var stream = request.Video.OpenReadStream();
+                await service.UploadTrainingVideoAsync(id,stream);
+
+                return Ok("Video uploaded succesfully");
+            }
+            catch(Exception ex) {
+                return BadRequest("Something went wrong: " +  ex.Message);
+            }
+        }
+
+        [HttpGet("videos/{id}")]
+        public async Task<IActionResult> GetTrainingVideo([FromRoute] string id) {
+            try{
+            var response = await service.GetTrainingVideoByIdAsync(id);
+            if (response == null) return NotFound("Video not found");
+
+            return File(response, "video/mp4");
+            }
+            catch(Exception ex) {
+                return BadRequest($"Something went wrong: {ex.Message}");
+            }
+        }
     }
 }

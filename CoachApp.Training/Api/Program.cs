@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using CoachApp.Training.Persistence;
 using CoachApp.Training.Persistence.Blob;
 using CoachApp.Training.Services;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,25 +31,37 @@ builder.Services.Configure<TrainingBlobOptions>(
         nameof(TrainingBlobOptions)
     )
 );
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "global",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromSeconds(10),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+});
+builder.Services.AddOpenApi();
 builder.Services.AddScoped<ITrainingCosmosRepository, TrainingCosmosRepository>();
 builder.Services.AddScoped<ITrainingService, TrainingService>();
 builder.Services.AddScoped<ITrainingBlobRepository, TrainingBlobRepository>();
-builder.Services.AddEndpointsApiExplorer(); 
-builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
 
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment()){
-
-app.UseSwagger();
-app.UseSwaggerUI();
-}
 
 
+app.MapOpenApi();             
+app.MapScalarApiReference();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

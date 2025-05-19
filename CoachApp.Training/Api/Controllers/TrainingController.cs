@@ -1,14 +1,17 @@
 using CoachApp.Training.Contracts;
 using CoachApp.Training.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoachApp.Training.Api.Controllers
 {
     [Route("api/trainings")]
+    [Authorize]
     [ApiController]
     public class TrainingController(ITrainingService service) : ControllerBase
     {
+        [Authorize(Policy = "TrainingFullAccess")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody]CreateTrainingRequest request) {
             try{
@@ -21,6 +24,7 @@ namespace CoachApp.Training.Api.Controllers
             }
         }
 
+        [Authorize(Policy = "TrainingFullAccess")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute] string id) {
             var response = await service.GetTrainingByIdAsync(id);
@@ -30,7 +34,7 @@ namespace CoachApp.Training.Api.Controllers
             return Ok(response);
         }
 
-
+        [Authorize(Policy = "TrainingReadOnly")]
         [HttpGet("upcomingsessions")] 
         public async Task<IActionResult> GetUpcomingTrainingSessions() {
             List<TrainingResponse> response = await service.GetUpcomingTrainingsAsync();
@@ -40,6 +44,7 @@ namespace CoachApp.Training.Api.Controllers
             return Ok(response);
         }
 
+        [Authorize(Policy = "TrainingFullAccess")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTraining([FromRoute]string id) {
             try{
@@ -52,6 +57,7 @@ namespace CoachApp.Training.Api.Controllers
             }
         }
 
+        [Authorize(Policy = "TrainingFullAccess")]
         [HttpPost("videos/{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UploadTrainingVideo([FromRoute] string id, [FromForm] UploadTrainingVideoRequest request) {
@@ -65,7 +71,8 @@ namespace CoachApp.Training.Api.Controllers
                 return BadRequest("Something went wrong: " +  ex.Message);
             }
         }
-
+        
+        [Authorize(Policy = "TrainingReadOnly")]
         [HttpGet("videos/{id}")]
         public async Task<IActionResult> GetTrainingVideo([FromRoute] string id) {
             try{

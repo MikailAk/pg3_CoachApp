@@ -50,6 +50,20 @@ builder.Services.AddScoped<ITrainingCosmosRepository, TrainingCosmosRepository>(
 builder.Services.AddScoped<ITrainingService, TrainingService>();
 builder.Services.AddScoped<ITrainingBlobRepository, TrainingBlobRepository>();
 builder.Services.AddHttpClient();
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options => 
+    {
+        options.Authority = "https://localhost:5001"; 
+        options.TokenValidationParameters.ValidateAudience = false; 
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("TrainingFullAccess", policy =>
+        policy.RequireClaim("scope", "coachapp.training.fullaccess"));
+    options.AddPolicy("TrainingReadOnly", policy =>
+        policy.RequireClaim("scope", "coachapp.training.readonly"));
+});
+
 
 
 var app = builder.Build();

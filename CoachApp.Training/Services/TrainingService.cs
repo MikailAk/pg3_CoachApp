@@ -7,6 +7,7 @@ using CoachApp.Training.Services.Mappers;
 using System.Drawing.Text;
 using Microsoft.Azure.Cosmos.Serialization.HybridRow.Schemas;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Duende.IdentityModel.Client;
 
 namespace CoachApp.Training.Services;
 
@@ -42,13 +43,26 @@ public class TrainingService : ITrainingService
             throw new InvalidOperationException("Training must be planned between 0 and 5 days ahead");
         }
 
+        var disco = await _httpClient.GetDiscoveryDocumentAsync("https://localhost:5001");
+        var tokenResponse = await _httpClient.RequestClientCredentialsTokenAsync(
+            new ClientCredentialsTokenRequest
+            {
+                Address = disco.TokenEndpoint,
+                ClientId = "training-client",
+                ClientSecret = "***REMOVED***",
+                Scope = "coachapp.player"
+            });
+        _httpClient.SetBearerToken(tokenResponse.AccessToken!);
+
         var playerResponse = await _httpClient.GetAsync(_playerServiceLink);
         playerResponse.EnsureSuccessStatusCode();
         string playerJson = await playerResponse.Content.ReadAsStringAsync();
         int playerCount = JsonSerializer.Deserialize<int>(playerJson);
 
+
         string url = $"{_weatherApiLink}{days+1}";
 
+        _httpClient.SetBearerToken(string.Empty);
         var response = await _httpClient.GetAsync(url);
         response.EnsureSuccessStatusCode();
 

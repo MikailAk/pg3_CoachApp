@@ -32,6 +32,21 @@ builder.Services.AddScoped<IPlayerCosmosRepository,PlayerCosmosRepository>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 //builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options => 
+    {
+        options.Authority = "https://localhost:5001"; 
+        options.TokenValidationParameters.ValidateAudience = false; 
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("PlayerFullAccess", policy => 
+        policy.RequireClaim("scope", "coachapp.player.fullaccess"));
+    options.AddPolicy("ReadPlayerCount", policy =>
+        policy.RequireClaim("scope", "coachapp.player.read.count"));
+});
+
+
 
 var app = builder.Build();
 

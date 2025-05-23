@@ -50,7 +50,7 @@ public class TrainingService : ITrainingService
                 Address = disco.TokenEndpoint,
                 ClientId = "training-client",
                 ClientSecret = "***REMOVED***",
-                Scope = "coachapp.player"
+                Scope = "coachapp.player.read.count"
             });
         _httpClient.SetBearerToken(tokenResponse.AccessToken!);
 

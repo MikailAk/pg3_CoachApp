@@ -9,6 +9,14 @@ pool:
 steps:
 - script: echo Hello, world!
   displayName: 'Run a one-line script'
+
+- task: UseDotNet@2
+  displayName: 'Install .NET 9 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '9.0.202'  
+    includePreviewVersions: true  
+
 - task: DotNetCoreCLI@2
   inputs:
     command: 'build'

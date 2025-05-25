@@ -16,7 +16,7 @@ public class TrainingService : ITrainingService
     private readonly ITrainingCosmosRepository _cosmosRepository;
     private readonly ITrainingBlobRepository _blobRepository;
     private readonly HttpClient _httpClient;
-    private readonly string _weatherApiLink;
+    private readonly string _weatherApiKey;
     private readonly string _playerServiceLink;
 
     public TrainingService(
@@ -29,7 +29,7 @@ public class TrainingService : ITrainingService
         _cosmosRepository = cosmosRepository;
         _blobRepository = blobRepository;
         _httpClient = httpClientFactory.CreateClient();
-        _weatherApiLink = options.Value.WeatherApiLink;
+        _weatherApiKey = options.Value.WeatherApiKey;
         _playerServiceLink = options.Value.PlayerServiceLink;
     }
 
@@ -60,7 +60,7 @@ public class TrainingService : ITrainingService
         int playerCount = JsonSerializer.Deserialize<int>(playerJson);
 
 
-        string url = $"{_weatherApiLink}{days+1}";
+        string url = $"http://api.weatherapi.com/v1/forecast.json?key={_weatherApiKey}&q=Gent&days={days+1}";
 
         _httpClient.SetBearerToken(string.Empty);
         var response = await _httpClient.GetAsync(url);
@@ -87,7 +87,7 @@ public class TrainingService : ITrainingService
                 .GetInt32() == 1;
 
                 if(willItRain) {
-                    trainingLocation = playerCount < 9 ? TrainingLocation.IndoorSportArenaTolhuis : TrainingLocation.IndoorFootballArenaDokNoord;
+                    trainingLocation = playerCount <= 9 ? TrainingLocation.IndoorSportArenaTolhuis : TrainingLocation.IndoorFootballArenaDokNoord;
                 }
                 else {
                     trainingLocation = playerCount < 9 ? TrainingLocation.OutdoorVoetbalveldMuideGent : TrainingLocation.OutdoorVoetbalveldEuropalaan;
@@ -162,5 +162,16 @@ public class TrainingService : ITrainingService
             throw new KeyNotFoundException("Training doesn't exist");
             
         await _blobRepository.WriteAsync(content, trainingId);
+    }
+
+    public async Task<List<TrainingResponse>> GetPastTrainingsAsync()
+    {
+        List<TrainingStorage> trainingStorages = await _cosmosRepository.GetPastTrainingsAsync();
+
+        if(trainingStorages.Count <1 ) return null;
+
+        var trainingResponses = trainingStorages.Select(ts=> ts.MapToResponse()).ToList();
+
+        return trainingResponses;
     }
 }

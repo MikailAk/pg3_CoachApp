@@ -13,46 +13,68 @@ namespace CoachApp.Training.Api.Controllers
     {
         [Authorize(Policy = "TrainingFullAccess")]
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody]CreateTrainingRequest request) {
-            try{
-            var response = await service.CreateTrainingAsync(request);
+        public async Task<IActionResult> Create([FromBody] CreateTrainingRequest request)
+        {
+            try
+            {
+                var response = await service.CreateTrainingAsync(request);
 
-            return Ok(response);
+                return Ok(response);
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 return BadRequest(ex.Message);
             }
         }
 
         [Authorize(Policy = "TrainingFullAccess")]
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById([FromRoute] string id) {
-            var response = await service.GetTrainingByIdAsync(id);
+        public async Task<IActionResult> GetById([FromRoute] string id)
+        {
+            try
+            {
+                var response = await service.GetTrainingByIdAsync(id);
 
-            if(response == null) return NotFound("Training not found");
+                if (response == null) return NotFound("Training not found");
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "TrainingReadOnly")]
-        [HttpGet("upcomingsessions")] 
-        public async Task<IActionResult> GetUpcomingTrainingSessions() {
-            List<TrainingResponse> response = await service.GetUpcomingTrainingsAsync();
+        [HttpGet("upcomingsessions")]
+        public async Task<IActionResult> GetUpcomingTrainingSessions()
+        {
+            try
+            {
+                List<TrainingResponse> response = await service.GetUpcomingTrainingsAsync();
 
-            if(response == null) return NotFound("No upcoming trainings");
+                if (response == null) return NotFound("No upcoming trainings");
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "TrainingFullAccess")]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTraining([FromRoute]string id) {
-            try{
+        public async Task<IActionResult> DeleteTraining([FromRoute] string id)
+        {
+            try
+            {
                 await service.DeleteTrainingById(id);
 
                 return NoContent();
             }
-            catch(Exception ex) {
+            catch (Exception ex)
+            {
                 return BadRequest("Something went wrong: " + ex.Message);
             }
         }
@@ -60,29 +82,53 @@ namespace CoachApp.Training.Api.Controllers
         [Authorize(Policy = "TrainingFullAccess")]
         [HttpPost("videos/{id}")]
         [Consumes("multipart/form-data")]
-        public async Task<IActionResult> UploadTrainingVideo([FromRoute] string id, [FromForm] UploadTrainingVideoRequest request) {
-            try{
+        public async Task<IActionResult> UploadTrainingVideo([FromRoute] string id, [FromForm] UploadTrainingVideoRequest request)
+        {
+            try
+            {
                 using var stream = request.Video.OpenReadStream();
-                await service.UploadTrainingVideoAsync(id,stream);
+                await service.UploadTrainingVideoAsync(id, stream);
 
                 return Ok("Video uploaded succesfully");
             }
-            catch(Exception ex) {
-                return BadRequest("Something went wrong: " +  ex.Message);
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
             }
         }
-        
+
         [Authorize(Policy = "TrainingReadOnly")]
         [HttpGet("videos/{id}")]
-        public async Task<IActionResult> GetTrainingVideo([FromRoute] string id) {
-            try{
-            var response = await service.GetTrainingVideoByIdAsync(id);
-            if (response == null) return NotFound("Video not found");
+        public async Task<IActionResult> GetTrainingVideo([FromRoute] string id)
+        {
+            try
+            {
+                var response = await service.GetTrainingVideoByIdAsync(id);
+                if (response == null) return NotFound("Video not found");
 
-            return File(response, "video/mp4");
+                return File(response, "video/mp4");
             }
-            catch(Exception ex) {
+            catch (Exception ex)
+            {
                 return BadRequest($"Something went wrong: {ex.Message}");
+            }
+        }
+
+        [Authorize(Policy = "TrainingFullAccess")]
+        [HttpGet("pastsessions")]
+        public async Task<IActionResult> GetPastTrainingSession()
+        {
+            try
+            {
+                List<TrainingResponse> response = await service.GetPastTrainingsAsync();
+
+                if (response == null) return NotFound("No past trainings");
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
             }
         }
     }

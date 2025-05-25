@@ -14,26 +14,50 @@ namespace CoachApp.Player.Api.Controllers
     {
         [Authorize(Policy = "PlayerFullAccess")]
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody]CreatePlayerRequest request) {
-            var response = await service.CreatePlayerAsync(request);
+        public async Task<IActionResult> Create([FromBody] CreatePlayerRequest request) {
+            try
+            {
+                var response = await service.CreatePlayerAsync(request);
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "ReadPlayerCount")]
         [HttpGet("playercount")]
-        public async Task<IActionResult> GetCount() {
-            int response = await service.GetPlayerCountAsync();
+        public async Task<IActionResult> GetCount()
+        {
+            try
+            {
+                int response = await service.GetPlayerCountAsync();
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "PlayerFullAccess")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute]string id) {
-            var response = await service.GetPlayerAsync(id);
+            try
+            {
+                var response = await service.GetPlayerAsync(id);
 
-            return Ok(response);
+                if (response == null) return NotFound("Player not found");
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "PlayerFullAccess")]
@@ -53,9 +77,15 @@ namespace CoachApp.Player.Api.Controllers
         [Authorize(Policy = "PlayerFullAccess")]
         [HttpGet]
         public async Task<IActionResult> GetAllPlayers() {
-            var response = await service.GetAllPlayersAsync();
+            try {
+                var response = await service.GetAllPlayersAsync();
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
+            }
         }
 
         [Authorize(Policy = "PlayerFullAccess")]
@@ -66,8 +96,9 @@ namespace CoachApp.Player.Api.Controllers
 
                 return NoContent();
             }
-            catch(Exception ex){
-                return BadRequest(ex.Message);
+            catch (Exception ex)
+            {
+                return BadRequest("Something went wrong: " + ex.Message);
             }
         }
     }

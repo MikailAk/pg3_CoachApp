@@ -48,6 +48,25 @@ public class PlayerCosmosRepository(IOptions<PlayerCosmosOptions> options) : IPl
         return itemResponse.Resource;
     }
 
+    public async Task<bool> NumberExistsAsync(int number)
+    {
+        var query = new QueryDefinition("SELECT VALUE COUNT(1) FROM c WHERE c.Number = @number")
+            .WithParameter("@number", number);
+
+        var container = GetCosmosContainer();
+        var iterator = container.GetItemQueryIterator<int>(query);
+
+        if (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync();
+            int count = response.Resource.FirstOrDefault();
+            return count > 0;
+        }
+
+        return false;
+    }
+
+
     public async Task UpdateAsync(string idToBeUpdated, UpdatePlayerRequest request)
     {
         await GetCosmosContainer().PatchItemAsync<PlayerStorage>(

@@ -10,4 +10,5 @@ public interface IPlayerCosmosRepository
     Task<PlayerStorage> GetPlayerAsync(string id);
     Task UpdateAsync(string id, UpdatePlayerRequest request);
     Task DeleteAsync(string id);
+    Task<bool> NumberExistsAsync(int number);
 }

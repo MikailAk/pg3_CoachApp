@@ -54,6 +54,27 @@ public class TrainingCosmosRepository(IOptions<TrainingCosmosOptions> options) :
         return (await itemResponse).Resource;
     }
 
+    public async Task<List<TrainingStorage>> GetPastTrainingsAsync()
+    {
+        var now = DateTime.UtcNow;
+
+        var queryDefinition  = new QueryDefinition("SELECT * from c where c.Date < @now")
+        .WithParameter("@now", now);
+
+        var container = GetCosmosContainer();
+        var iterator = container.GetItemQueryIterator<TrainingStorage>(queryDefinition);
+
+        List<TrainingStorage> results = [];
+
+        while (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync();
+            results.AddRange(response.Resource);
+        }
+
+        return results;
+    }
+
     public async Task<List<TrainingStorage>> GetUpcomingTrainingsAsync()
     {
         var now = DateTime.UtcNow;

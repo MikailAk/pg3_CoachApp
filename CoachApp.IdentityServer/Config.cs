@@ -37,18 +37,18 @@ public static class Config
                 new Client{
                     ClientId = "postman-coach-client",
                     AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("***REMOVED***".Sha256())},
+                    ClientSecrets = {new Secret("PLACEHOLDER".Sha256())},
                     AllowedScopes = {"coachapp.player.fullaccess", "coachapp.training.fullaccess", "coachapp.training.readonly","coachapp.player.read.count"}
                 },new Client{
                     ClientId = "postman-player-client",
                     AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("***REMOVED***".Sha256())},
+                    ClientSecrets = {new Secret("PLACEHOLDER".Sha256())},
                     AllowedScopes = {"coachapp.training.readonly"}
                 },
                 new Client{
                     ClientId = "training-client",
                     AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("***REMOVED***".Sha256())},
+                    ClientSecrets = {new Secret("PLACEHOLDER".Sha256())},
                     AllowedScopes = {"coachapp.player.read.count"}
                 }
              };

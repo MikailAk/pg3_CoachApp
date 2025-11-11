@@ -49,7 +49,7 @@ public class TrainingService : ITrainingService
             {
                 Address = disco.TokenEndpoint,
                 ClientId = "training-client",
-                ClientSecret = "***REMOVED***",
+                ClientSecret = "PLACEHOLDER",
                 Scope = "coachapp.player.read.count"
             });
         _httpClient.SetBearerToken(tokenResponse.AccessToken!);
